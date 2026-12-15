@@ -1,0 +1,336 @@
+/*
+ * Kwazi forms on the website (V13): by default the design of the mockups, a white card in the font
+ * and accent colour of the theme. Every value can be changed with the --kwazi-form-* variables
+ * (Settings → Appearance writes them on the form), e.g. .kwazi-form { --kwazi-form-accent: #e85d04; }.
+ * Soft borders and backgrounds are mixed from the text colour, so they follow any background.
+ */
+.kwazi-form {
+	--kwazi-form-accent: var(--wp--preset--color--primary, var(--wp--preset--color--contrast, #1e1e1e));
+	--kwazi-form-accent-text: #fff;
+	--kwazi-form-border: color-mix(in srgb, currentcolor 25%, transparent);
+	--kwazi-form-error: #b42318;
+	--kwazi-form-radius: 6px;
+	--kwazi-form-gap: 1rem;
+	--kwazi-form-pad: 28px;
+	--kwazi-form-fill: #fff;
+	box-sizing: border-box;
+	/* Normal 640 px; wide or full width with the style option form_width. */
+	max-width: var(--kwazi-form-max-width, 40rem);
+	padding: var(--kwazi-form-pad);
+	border: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
+	border-radius: 10px;
+	background: var(--kwazi-form-background, #fff);
+	color: var(--kwazi-form-color, #1a1a1a);
+	font: inherit;
+	font-family: var(--kwazi-form-font, inherit);
+	font-size: var(--kwazi-form-size, inherit);
+}
+
+/* Two classes win over a block theme's content width. */
+.kwazi-form.kwazi-form--wide,
+.kwazi-form.kwazi-form--full {
+	max-width: var(--kwazi-form-max-width);
+}
+
+/* Without a card: the colours of the theme, no frame. */
+.kwazi-form--plain {
+	--kwazi-form-pad: 0;
+	--kwazi-form-fill: transparent;
+	border: 0;
+	border-radius: 0;
+	background: var(--kwazi-form-background, transparent);
+	color: var(--kwazi-form-color, inherit);
+}
+
+@media (max-width: 600px) {
+	.kwazi-form:not(.kwazi-form--plain) {
+		--kwazi-form-pad: 20px;
+	}
+}
+
+/* Headings only change when the style sets them (an unset variable would shrink them to body text). */
+[style*="--kwazi-form-heading-size"] .kwazi-form__heading { font-size: var(--kwazi-form-heading-size); }
+[style*="--kwazi-form-heading-weight"] .kwazi-form__heading { font-weight: var(--kwazi-form-heading-weight); }
+[style*="--kwazi-form-heading-color"] .kwazi-form__heading { color: var(--kwazi-form-heading-color); }
+
+.kwazi-form__grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	column-gap: var(--kwazi-form-gap);
+}
+
+/* Every element spans the full row, unless it has a width: 25, 33, 50, 67, 75 %. */
+.kwazi-form__grid > * {
+	grid-column: span 12;
+}
+
+.kwazi-form__grid > .kwazi-form__w-25 { grid-column: span 3; }
+.kwazi-form__grid > .kwazi-form__w-33 { grid-column: span 4; }
+.kwazi-form__grid > .kwazi-form__w-50 { grid-column: span 6; }
+.kwazi-form__grid > .kwazi-form__w-67 { grid-column: span 8; }
+.kwazi-form__grid > .kwazi-form__w-75 { grid-column: span 9; }
+
+/* On small screens elements are always below each other. */
+@media (max-width: 600px) {
+	.kwazi-form__grid > [class*="kwazi-form__w-"] {
+		grid-column: span 12;
+	}
+}
+
+.kwazi-form__field {
+	margin: 0 0 var(--kwazi-form-gap);
+}
+
+.kwazi-form label,
+.kwazi-form legend {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--kwazi-form-label-color, inherit);
+	font-size: var(--kwazi-form-label-size, 0.875em);
+	font-style: var(--kwazi-form-label-style, normal);
+	font-weight: var(--kwazi-form-label-weight, 600);
+	text-transform: var(--kwazi-form-label-transform, none);
+}
+
+.kwazi-form fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.kwazi-form input[type="text"],
+.kwazi-form input[type="email"],
+.kwazi-form input[type="tel"],
+.kwazi-form input[type="url"],
+.kwazi-form input[type="number"],
+.kwazi-form input[type="date"],
+.kwazi-form select,
+.kwazi-form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	margin: 0;
+	padding: 0.5em 12px;
+	border: 1px solid var(--kwazi-form-border);
+	border-radius: var(--kwazi-form-radius);
+	background: var(--kwazi-form-field-background, var(--kwazi-form-fill));
+	color: var(--kwazi-form-field-text, inherit);
+	font: inherit;
+	font-weight: 400;
+}
+
+.kwazi-form textarea {
+	min-height: 90px;
+}
+
+.kwazi-form input:focus-visible,
+.kwazi-form select:focus-visible,
+.kwazi-form textarea:focus-visible,
+.kwazi-form button:focus-visible,
+.kwazi-form a:focus-visible {
+	outline: 2px solid var(--kwazi-form-focus, var(--kwazi-form-accent));
+	outline-offset: 2px;
+}
+
+.kwazi-form .kwazi-form__check {
+	display: flex;
+	gap: 0.5em;
+	align-items: flex-start;
+	font-weight: 400;
+}
+
+.kwazi-form__check input {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	margin: 0.1em 0 0;
+	accent-color: var(--kwazi-form-accent);
+}
+
+.kwazi-form__required {
+	color: var(--kwazi-form-error);
+}
+
+.kwazi-form__help {
+	margin: 0.25rem 0 0;
+	font-size: 0.875em;
+	opacity: 0.8;
+}
+
+.kwazi-form__error {
+	margin: 0.25rem 0 0;
+	color: var(--kwazi-form-error);
+	font-size: 0.875em;
+	font-weight: 600;
+}
+
+.kwazi-form .has-error input,
+.kwazi-form .has-error select,
+.kwazi-form .has-error textarea {
+	border: 2px solid var(--kwazi-form-error);
+}
+
+.kwazi-form .has-error .kwazi-form__check {
+	color: var(--kwazi-form-error);
+}
+
+.kwazi-form__summary {
+	margin: 0 0 var(--kwazi-form-gap);
+	padding: 12px 14px;
+	border: 1px solid var(--kwazi-form-error);
+	border-radius: var(--kwazi-form-radius);
+	background: color-mix(in srgb, var(--kwazi-form-error) 7%, var(--kwazi-form-fill));
+	color: color-mix(in srgb, var(--kwazi-form-error) 70%, #000);
+	font-size: 0.875em;
+}
+
+.kwazi-form__summary a {
+	color: inherit;
+}
+
+.kwazi-form__summary p {
+	margin: 0 0 0.25rem;
+	font-weight: 600;
+}
+
+.kwazi-form__summary ul {
+	margin: 0;
+	padding-left: 1.25rem;
+}
+
+/* Two classes: a theme that styles every button (button, .button) never wins over this one. */
+.kwazi-form .kwazi-form__submit,
+.kwazi-booking .kwazi-form__submit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	box-sizing: border-box;
+	width: var(--kwazi-form-button-width, auto);
+	min-height: 48px;
+	margin: 0;
+	padding: 0 24px;
+	border: 0;
+	border-radius: var(--kwazi-form-button-radius, var(--kwazi-form-radius));
+	background: var(--kwazi-form-accent);
+	color: var(--kwazi-form-accent-text);
+	font: inherit;
+	font-weight: var(--kwazi-form-button-weight, 700);
+	line-height: 1.2;
+	text-decoration: var(--kwazi-form-button-decoration, none);
+	text-transform: var(--kwazi-form-button-transform, none);
+	cursor: pointer;
+}
+
+.kwazi-form .kwazi-form__submit:hover:not([disabled]),
+.kwazi-booking .kwazi-form__submit:hover:not([disabled]) {
+	background: color-mix(in srgb, var(--kwazi-form-accent) 88%, #000);
+}
+
+.kwazi-form__submit[disabled] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+/* Off-screen, not display:none: some bots skip hidden fields. */
+.kwazi-form__hp {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.kwazi-form .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+/* Focused by the script so screen readers announce them; not interactive, so no focus ring. */
+.kwazi-form--sent:focus,
+.kwazi-form__summary:focus {
+	outline: none;
+}
+
+/* The thank-you message: a check in a circle above the text, drawn in CSS (no markup). */
+.kwazi-form--sent {
+	position: relative;
+	padding-top: calc(var(--kwazi-form-pad) + 60px);
+}
+
+.kwazi-form--sent::before,
+.kwazi-form--sent::after {
+	content: "";
+	position: absolute;
+}
+
+.kwazi-form--sent::before {
+	top: var(--kwazi-form-pad);
+	left: var(--kwazi-form-pad);
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--kwazi-form-accent) 12%, transparent);
+}
+
+.kwazi-form--sent::after {
+	top: calc(var(--kwazi-form-pad) + 17px);
+	left: calc(var(--kwazi-form-pad) + 16px);
+	width: 15px;
+	height: 8px;
+	border-bottom: 3px solid var(--kwazi-form-accent);
+	border-left: 3px solid var(--kwazi-form-accent);
+	transform: rotate(-45deg);
+}
+
+.kwazi-form--sent p {
+	margin: 0;
+	font-size: 1.1em;
+	font-weight: 600;
+}
+
+.kwazi-icon {
+	flex: none;
+	width: 1.1em;
+	height: 1.1em;
+}
+
+.kwazi-form__preview {
+	margin: 0 0 var(--kwazi-form-gap, 1rem);
+	padding: 0.5rem 0.75rem;
+	border-left: 4px solid currentColor;
+	font-size: 0.9em;
+}
+
+/*
+ * Kwazi's own pages inside the theme (manage an appointment, subscription, invitation): a readable
+ * column, also in classic themes, which give such a page no layout of their own.
+ */
+.kwazi-page {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 52rem;
+	margin-inline: auto;
+	padding: 3rem 1.25rem 4rem;
+}
+
+/* A phone number with the country of the number next to it. */
+.kwazi-form__phone {
+	display: flex;
+	gap: 8px;
+}
+
+.kwazi-form .kwazi-form__phone .kwazi-form__country {
+	flex: 0 0 auto;
+	width: auto;
+	max-width: 7.5rem;
+}
+
+.kwazi-form__phone input {
+	flex: 1 1 auto;
+	min-width: 0;
+}

@@ -1,0 +1,647 @@
+/*
+ * Kwazi booking widget on the website (V13, V14): the design of the mockups, a card in the font
+ * and accent colour of the theme, adjustable with the --kwazi-form-* variables of form.css
+ * (Settings → Appearance). Soft borders and backgrounds are mixed from the text colour.
+ */
+.kwazi-booking {
+	--kwazi-form-accent: var(--wp--preset--color--primary, var(--wp--preset--color--contrast, #1e1e1e));
+	--kwazi-form-accent-text: #fff;
+	--kwazi-form-border: color-mix(in srgb, currentcolor 25%, transparent);
+	--kwazi-form-error: #b42318;
+	--kwazi-form-radius: 6px;
+	--kwazi-form-gap: 1rem;
+	--kwazi-form-pad: 30px;
+	--kwazi-form-fill: #fff;
+	--kwazi-booking-line: color-mix(in srgb, currentcolor 12%, transparent);
+	--kwazi-booking-soft: color-mix(in srgb, currentcolor 4%, transparent);
+	box-sizing: border-box;
+	max-width: 66rem;
+	padding: var(--kwazi-form-pad);
+	border: 1px solid var(--kwazi-booking-line);
+	border-radius: 10px;
+	background: var(--kwazi-form-background, #fff);
+	color: var(--kwazi-form-color, #1a1a1a);
+	font-family: var(--kwazi-form-font, inherit);
+	font-size: var(--kwazi-form-size, inherit);
+}
+
+.kwazi-booking--plain {
+	--kwazi-form-pad: 0;
+	--kwazi-form-fill: transparent;
+	border: 0;
+	border-radius: 0;
+	background: var(--kwazi-form-background, transparent);
+	color: var(--kwazi-form-color, inherit);
+}
+
+/* form_width: two classes win over a block theme's content width. */
+.kwazi-booking.kwazi-booking--wide {
+	max-width: 66rem;
+}
+
+.kwazi-booking.kwazi-booking--full {
+	max-width: 100%;
+}
+
+@media (max-width: 600px) {
+	.kwazi-booking:not(.kwazi-booking--plain) {
+		--kwazi-form-pad: 20px;
+	}
+}
+
+/* The details step is a form inside the widget's card: no second card. */
+.kwazi-booking .kwazi-form {
+	--kwazi-form-pad: 0;
+	max-width: var(--kwazi-form-max-width, 40rem);
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+}
+
+.kwazi-booking__app {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.kwazi-booking__app > * {
+	margin: 0;
+}
+
+.kwazi-booking__title {
+	font-size: 1.375em;
+}
+
+.kwazi-booking__title:focus {
+	outline: none;
+}
+
+/* Steps: done ones get a check, the current one is filled. */
+.kwazi-booking__steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	padding: 0;
+	list-style: none;
+	font-size: 0.8125em;
+}
+
+.kwazi-booking__steps li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: color-mix(in srgb, currentcolor 60%, transparent);
+}
+
+.kwazi-booking__steps li + li::before {
+	content: "—";
+	color: color-mix(in srgb, currentcolor 40%, transparent);
+}
+
+.kwazi-booking__steps .is-done {
+	color: color-mix(in srgb, currentcolor 85%, transparent);
+}
+
+.kwazi-booking__steps .is-current {
+	color: inherit;
+	font-weight: 700;
+}
+
+.kwazi-booking__dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+	border-radius: 50%;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.kwazi-booking__steps .is-done .kwazi-booking__dot {
+	border-color: var(--kwazi-form-accent);
+	color: var(--kwazi-form-accent);
+}
+
+.kwazi-booking__steps .is-current .kwazi-booking__dot {
+	border-color: var(--kwazi-form-accent);
+	background: var(--kwazi-form-accent);
+	color: var(--kwazi-form-accent-text);
+}
+
+/* Cards for a service or a staff member. */
+.kwazi-booking__choices,
+.kwazi-booking__times,
+.kwazi-booking__alternatives {
+	padding: 0;
+	list-style: none;
+}
+
+.kwazi-booking__choices {
+	display: grid;
+	gap: 10px;
+	max-width: 40rem;
+}
+
+.kwazi-booking__choice,
+.kwazi-booking__arrow,
+.kwazi-booking__date,
+.kwazi-booking__time,
+.kwazi-booking__back {
+	box-sizing: border-box;
+	margin: 0;
+	border: 1px solid var(--kwazi-booking-line);
+	background: var(--kwazi-form-fill);
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.kwazi-booking__choice {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	width: 100%;
+	padding: 14px 48px 14px 16px;
+	border-radius: 8px;
+	text-align: start;
+}
+
+/* A choice card reads as a button: a stronger edge and an arrow in the accent colour. */
+.kwazi-booking .kwazi-booking__choice {
+	border-color: var(--kwazi-form-border);
+}
+
+.kwazi-booking__choice::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 20px;
+	width: 9px;
+	height: 9px;
+	border-top: 2px solid var(--kwazi-form-accent);
+	border-right: 2px solid var(--kwazi-form-accent);
+	transform: translateY(-50%) rotate(45deg);
+	transition: right 0.15s;
+}
+
+.kwazi-booking__choice:hover::after {
+	right: 16px;
+}
+
+.kwazi-booking__choice-top {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	font-weight: 700;
+}
+
+.kwazi-booking__description {
+	font-size: 0.875em;
+	line-height: 1.4;
+	opacity: 0.8;
+}
+
+.kwazi-booking__meta {
+	font-size: 0.8125em;
+	opacity: 0.7;
+}
+
+.kwazi-booking__choice:hover,
+.kwazi-booking__arrow:hover:not(:disabled),
+.kwazi-booking__date:hover:not(:disabled),
+.kwazi-booking__time:hover {
+	border-color: var(--kwazi-form-accent);
+}
+
+.kwazi-booking .kwazi-booking__choice:hover {
+	border-color: var(--kwazi-form-accent);
+	background: color-mix(in srgb, var(--kwazi-form-accent) 6%, var(--kwazi-form-fill));
+	box-shadow: inset 0 0 0 1px var(--kwazi-form-accent);
+}
+
+/*
+ * Two classes: themes colour every button on hover and focus (Hello Elementor:
+ * `button:hover, button:focus { background-color: #c36; color: #fff }`), which outweighs one class.
+ * Disabled and chosen days and times come later in this file and still win.
+ */
+.kwazi-booking .kwazi-booking__choice,
+.kwazi-booking .kwazi-booking__arrow,
+.kwazi-booking .kwazi-booking__date,
+.kwazi-booking .kwazi-booking__time,
+.kwazi-booking .kwazi-booking__back {
+	background: var(--kwazi-form-fill);
+	color: inherit;
+}
+
+.kwazi-booking .kwazi-booking__change {
+	background: none;
+	color: var(--kwazi-form-accent);
+}
+
+.kwazi-booking button:focus-visible,
+.kwazi-booking a:focus-visible {
+	outline: 2px solid var(--kwazi-form-focus, var(--kwazi-form-accent));
+	outline-offset: 2px;
+}
+
+/* Day and time: calendar, times and the booking side by side; below each other on a phone. */
+.kwazi-booking__when {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 30px;
+	align-items: flex-start;
+}
+
+.kwazi-booking__month {
+	flex: 1 1 300px;
+	min-width: 0;
+}
+
+.kwazi-booking__slots {
+	flex: 1 1 220px;
+	min-width: 0;
+}
+
+.kwazi-booking__aside {
+	display: flex;
+	flex: 1 1 220px;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	padding: 20px;
+	border-radius: 8px;
+	background: var(--kwazi-booking-soft);
+	font-size: 0.875em;
+}
+
+.kwazi-booking__nav {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.kwazi-booking__month-name {
+	flex: 1;
+	text-align: center;
+}
+
+.kwazi-booking__arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border-radius: var(--kwazi-form-radius);
+	font-size: 1.1em;
+}
+
+.kwazi-booking__arrow:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.kwazi-booking__weekdays,
+.kwazi-booking__dates {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 4px;
+	text-align: center;
+}
+
+.kwazi-booking__weekdays {
+	margin-bottom: 4px;
+	font-size: 0.75em;
+	opacity: 0.7;
+}
+
+.kwazi-booking__date,
+.kwazi-booking__time {
+	height: 44px;
+	padding: 0;
+	border-radius: var(--kwazi-form-radius);
+	font-size: 0.875em;
+	font-weight: 600;
+}
+
+.kwazi-booking__date:disabled {
+	border-color: transparent;
+	background: transparent;
+	font-weight: 400;
+	text-decoration: line-through;
+	opacity: 0.35;
+	cursor: default;
+}
+
+.kwazi-booking__date[aria-pressed="true"],
+.kwazi-booking__time[aria-pressed="true"] {
+	border-color: var(--kwazi-form-accent);
+	background: var(--kwazi-form-accent);
+	color: var(--kwazi-form-accent-text);
+	font-weight: 700;
+}
+
+.kwazi-booking__timezone {
+	margin: 10px 0 0;
+	font-size: 0.75em;
+	opacity: 0.7;
+}
+
+.kwazi-booking__slots-title,
+.kwazi-booking__aside-title {
+	display: block;
+	margin-bottom: 12px;
+	font-size: 1.07em;
+}
+
+.kwazi-booking__aside-title {
+	margin-bottom: 0;
+}
+
+.kwazi-booking__times {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+	gap: 8px;
+}
+
+.kwazi-booking__time {
+	width: 100%;
+	white-space: nowrap;
+}
+
+.kwazi-booking__alternatives {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.kwazi-booking__alternatives .kwazi-booking__time {
+	padding: 0 14px;
+}
+
+.kwazi-booking__facts {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+}
+
+.kwazi-booking__fact {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.kwazi-booking__fact dt {
+	opacity: 0.7;
+}
+
+.kwazi-booking__fact dd {
+	margin: 0;
+	text-align: end;
+}
+
+.kwazi-booking__fact--total {
+	padding-top: 10px;
+	border-top: 1px solid var(--kwazi-booking-line);
+	font-weight: 700;
+}
+
+.kwazi-booking__fact--total dt {
+	opacity: 1;
+}
+
+.kwazi-booking .kwazi-booking__continue {
+	width: 100%;
+	margin-top: 6px;
+}
+
+.kwazi-booking__continue[disabled] {
+	cursor: not-allowed;
+}
+
+.kwazi-booking__hint {
+	margin: 0;
+	font-size: 0.875em;
+	opacity: 0.7;
+}
+
+.kwazi-booking__back {
+	align-self: flex-start;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: var(--kwazi-form-radius);
+}
+
+/* The chosen service and time above the details, with "Change". */
+.kwazi-booking__chosen {
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: var(--kwazi-booking-soft);
+	font-size: 0.875em;
+}
+
+.kwazi-booking__change {
+	margin: 0 0 0 6px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--kwazi-form-accent);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.kwazi-booking__notice {
+	padding: 12px 14px;
+	border: 1px solid var(--kwazi-form-error);
+	border-radius: var(--kwazi-form-radius);
+	background: color-mix(in srgb, var(--kwazi-form-error) 7%, var(--kwazi-form-fill));
+	color: color-mix(in srgb, var(--kwazi-form-error) 70%, #000);
+}
+
+.kwazi-booking__closest {
+	font-weight: 600;
+}
+
+/* Done: a check in a circle above the message, drawn in CSS. */
+.kwazi-booking__done {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	align-items: flex-start;
+	padding-top: 60px;
+}
+
+.kwazi-booking__done:focus {
+	outline: none;
+}
+
+.kwazi-booking__done::before,
+.kwazi-booking__done::after {
+	content: "";
+	position: absolute;
+}
+
+.kwazi-booking__done::before {
+	top: 0;
+	left: 0;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--kwazi-form-accent) 12%, transparent);
+}
+
+.kwazi-booking__done::after {
+	top: 17px;
+	left: 16px;
+	width: 15px;
+	height: 8px;
+	border-bottom: 3px solid var(--kwazi-form-accent);
+	border-left: 3px solid var(--kwazi-form-accent);
+	transform: rotate(-45deg);
+}
+
+.kwazi-booking__done > p {
+	margin: 0;
+}
+
+.kwazi-booking__done-title {
+	font-size: 1.5em;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.kwazi-booking__done-when {
+	line-height: 1.6;
+}
+
+.kwazi-booking__calendar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+}
+
+.kwazi-booking__calendar a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1px solid var(--kwazi-booking-line);
+	border-radius: var(--kwazi-form-radius);
+	color: inherit;
+	text-decoration: none;
+}
+
+.kwazi-booking__calendar a:first-child {
+	border-color: var(--kwazi-form-accent);
+	font-weight: 700;
+}
+
+/* The manage page (summary of an appointment) and the move widget on it. */
+.kwazi-booking__summary {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.25rem 1rem;
+	margin: 0 0 var(--kwazi-form-gap);
+}
+
+.kwazi-booking__summary dt {
+	font-weight: 600;
+}
+
+.kwazi-booking__summary dd {
+	margin: 0;
+}
+
+.kwazi-booking__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+.kwazi-booking__terms {
+	margin: 0 0 0.5em;
+	font-size: 0.9em;
+	opacity: 0.85;
+}
+
+/*
+ * The manage page: one card in the style of the site, so a theme's button and link colours do not
+ * reach it. The move widget inside it is not a second card.
+ */
+.kwazi-booking--page h1 {
+	margin: 0 0 0.75rem;
+	color: inherit;
+	font-family: inherit;
+	font-size: 1.6em;
+	line-height: 1.25;
+}
+
+.kwazi-booking--page p {
+	margin: 0 0 var(--kwazi-form-gap);
+}
+
+.kwazi-booking--page .kwazi-booking {
+	max-width: none;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+.kwazi-booking--page .kwazi-booking__cancel {
+	margin-top: 0.75rem;
+}
+
+.kwazi-booking__status {
+	display: inline-block;
+	padding: 0.2em 0.75em;
+	border-radius: 999px;
+	background: var(--kwazi-booking-soft);
+	font-size: 0.9em;
+	font-weight: 600;
+}
+
+.kwazi-booking--page a.kwazi-form__submit {
+	text-decoration: none;
+}
+
+.kwazi-booking--page .kwazi-booking__fallback a,
+.kwazi-booking--page .kwazi-booking__fallback a:hover {
+	color: inherit;
+	text-decoration: underline;
+}
+
+/* Two classes plus the states: themes style every button on hover and focus. */
+.kwazi-booking .kwazi-booking__secondary,
+.kwazi-booking .kwazi-booking__secondary:hover,
+.kwazi-booking .kwazi-booking__secondary:focus {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 18px;
+	border: 1px solid var(--kwazi-booking-line);
+	border-radius: var(--kwazi-form-radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.kwazi-booking .kwazi-booking__secondary:hover {
+	border-color: currentcolor;
+	background: var(--kwazi-booking-soft);
+}
+
+/* "Powered by Kwazi": only when the site turned it on. */
+.kwazi-powered { margin: 10px 0 0; font-size: 12px; color: #6d6d6d; text-align: center; }

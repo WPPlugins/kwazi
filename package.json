@@ -1,0 +1,45 @@
+{
+	"name": "kwazi",
+	"version": "1.0.16",
+	"private": true,
+	"description": "Kwazi: CRM, forms and booking for WordPress.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "wp-scripts build assets/src/admin/index.js --output-path=build",
+		"start": "wp-scripts start assets/src/admin/index.js --output-path=build",
+		"test:js": "wp-scripts test-unit-js assets/src",
+		"lint:js": "wp-scripts lint-js assets/src assets/public",
+		"env": "wp-env",
+		"composer": "wp-env run tests-cli --env-cwd=wp-content/plugins/kwazi composer",
+		"test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/kwazi vendor/bin/phpunit",
+		"lint:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/kwazi vendor/bin/phpcs",
+		"analyse": "wp-env run tests-cli --env-cwd=wp-content/plugins/kwazi composer analyse",
+		"plugin-check": "wp-env run cli wp plugin check kwazi --exclude-directories=node_modules,vendor,reference,kwazi-design-system,docs,tests,dist,zapier,bin,hub,site",
+		"fonts": "node bin/fonts.mjs",
+		"icons": "node bin/icons.mjs",
+		"lint:openapi": "node bin/openapi.mjs",
+		"docs:api": "node bin/api-reference.mjs",
+		"guides:shots": "node bin/guide-shots.mjs",
+		"app-logos": "node bin/app-logos.mjs",
+		"wporg:assets": "node bin/wporg-assets.mjs",
+		"demo:shots": "node bin/demo-shots.mjs",
+		"release": "node bin/release.mjs",
+		"release:hub": "rm -rf dist/kwazi-hub dist/kwazi-hub-*.zip && mkdir -p dist/kwazi-hub && cp -R hub/kwazi-hub.php hub/src hub/assets hub/languages dist/kwazi-hub/ && cd dist && zip -qrX kwazi-hub-$(sed -n 's/^ \\* Version: *//p' ../hub/kwazi-hub.php).zip kwazi-hub -x '*.DS_Store' && rm -rf kwazi-hub"
+	},
+	"devDependencies": {
+		"@fontsource/inter": "^5.3.0",
+		"@fontsource/lora": "^5.3.0",
+		"@fontsource/merriweather": "^5.3.0",
+		"@fontsource/nunito": "^5.3.0",
+		"@redocly/cli": "^2.64.0",
+		"@wordpress/env": "^11.17.0",
+		"@wordpress/scripts": "^36.1.0",
+		"lucide-static": "^1.57.0",
+		"simple-icons": "16.35.0",
+		"vite": "^8.3.4",
+		"vitest": "^5.0.4"
+	},
+	"dependencies": {
+		"@fontsource/montserrat": "^5.3.0"
+	}
+}

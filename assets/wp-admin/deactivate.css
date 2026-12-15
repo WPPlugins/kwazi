@@ -1,0 +1,8 @@
+/* The question when Kwazi is deactivated (plugins screen). */
+.kwazi-deactivate { max-width: 480px; width: calc(100% - 32px); border: 0; border-radius: 6px; padding: 24px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
+.kwazi-deactivate::backdrop { background: rgba(0, 0, 0, 0.45); }
+.kwazi-deactivate h2 { margin: 0 0 8px; }
+.kwazi-deactivate__reasons { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; border: 0; padding: 0; }
+.kwazi-deactivate__more { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.kwazi-deactivate__more textarea { width: 100%; font-weight: 400; }
+.kwazi-deactivate__actions { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 0; }

@@ -1,0 +1,734 @@
+/**
+ * Kwazi look inside wp-admin: Montserrat, thin borders, green and orange accents.
+ * Text colors meet WCAG AA (dark green #3E7A22, dark orange #A4521B).
+ */
+// Design tokens. Modals render outside the app (in a portal), so they get them too.
+@mixin kw-tokens {
+	--kw-ink: #090909;
+	--kw-text: #4a4a4a;
+	--kw-mute: #6d6d6d;
+	--kw-border: #c3c3c3;
+	--kw-hairline: #e3e3e3;
+	--kw-surface: #f2f2f2;
+	--kw-green: #84be51;
+	--kw-green-soft: #f6ffee;
+	--kw-green-text: #3e7a22;
+	--kw-orange: #de7a37;
+	--kw-orange-text: #a4521b;
+	--kw-peach: #f5d7c4;
+	--kw-peach-soft: #fdf1e9;
+	--kw-selected: #fff8f3;
+	--kw-danger: #8a1f11;
+	--kw-radius: 6px;
+}
+
+// Fields, dropdowns and checkboxes in Kwazi's own look: the same in wp-admin and in the portal,
+// which loads none of wp-admin's styles (forms.css drew the dropdown arrow and checkboxes there).
+@mixin kw-fields {
+	button, input, select, textarea { font-family: inherit; }
+	input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"],
+	input[type="date"], input[type="time"], input[type="search"], input[type="password"], select, textarea {
+		width: 100%;
+		min-height: 40px;
+		margin: 0;
+		border: 1px solid var(--kw-border);
+		border-radius: 5px;
+		padding: 0 10px;
+		font: 400 14px Montserrat, system-ui, sans-serif;
+		line-height: normal;
+		color: var(--kw-ink);
+		background-color: #fff;
+		box-shadow: none;
+	}
+	textarea { padding: 10px; min-height: 80px; line-height: 1.5; }
+	select {
+		appearance: none;
+		padding-right: 32px;
+		background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20'%3E%3Cpath d='M5 7l5 5 5-5' fill='none' stroke='%23090909' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center / 16px 16px;
+		cursor: pointer;
+	}
+	input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
+		outline: 2px solid var(--kw-orange);
+		outline-offset: 1px;
+		box-shadow: none;
+	}
+	input[type="checkbox"], input[type="radio"] {
+		appearance: none;
+		flex: none;
+		display: inline-grid;
+		place-content: center;
+		width: 18px;
+		height: 18px;
+		margin: 0;
+		border: 1px solid var(--kw-border);
+		background: #fff;
+		cursor: pointer;
+		&::before { content: ""; }
+		&:checked { border-color: var(--kw-orange); background: var(--kw-orange); }
+		&:disabled { opacity: 0.5; cursor: default; }
+	}
+	input[type="checkbox"] {
+		border-radius: 4px;
+		&:checked::before { width: 10px; height: 6px; margin-top: -2px; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+	}
+	input[type="radio"] {
+		border-radius: 50%;
+		&:checked { background: #fff; }
+		&:checked::before { width: 8px; height: 8px; border-radius: 50%; background: var(--kw-orange); }
+	}
+}
+
+.kwazi-app {
+	@include kw-tokens;
+
+	margin: 0 0 0 -20px;
+	// In the portal there is no wp-admin padding to cancel, nor the admin bar.
+	.kwazi-portal & { margin: 0; min-height: calc(100vh - 61px); }
+	font-family: Montserrat, system-ui, sans-serif;
+	color: var(--kw-ink);
+	background: #fff;
+	min-height: calc(100vh - 32px);
+
+	* { box-sizing: border-box; }
+	// wp-admin resets these; the portal has no wp-admin styles.
+	fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+	// Text for screen readers only, as in wp-admin (WordPress' own rule).
+	.screen-reader-text { border: 0; clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; width: 1px; word-wrap: normal !important; }
+	// One look for links everywhere (mockups): orange and semi-bold, underlined on hover and focus.
+	// :where keeps it weaker than the classes of navigation, tabs and buttons.
+	:where(a) { color: var(--kw-orange-text); font-weight: 600; text-decoration: none; }
+	:where(a):hover, :where(a):focus-visible { color: #7d3d12; text-decoration: underline; }
+	h1 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.2; padding: 0; color: var(--kw-ink); }
+	h2 { margin: 0 0 18px; font-size: 16px; font-weight: 700; color: var(--kw-ink); }
+	code { font-size: 12px; background: var(--kw-surface); padding: 2px 6px; border-radius: 4px; }
+
+	@include kw-fields;
+}
+
+.kw-frame { display: flex; flex-wrap: wrap; min-height: inherit; }
+
+.kw-nav {
+	flex: 0 0 220px;
+	border-right: 1px solid var(--kw-hairline);
+	padding: 20px 15px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+
+	&__logo { height: 28px; width: auto; align-self: flex-start; margin: 0 10px 18px; }
+	// In the staff portal the header carries the business: no second logo (mockup Portaal).
+	.kwazi-portal &__logo { display: none; }
+	&__group { display: flex; flex-direction: column; gap: 4px;
+		& + & { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--kw-hairline); } }
+	&__item {
+		display: flex; align-items: center; gap: 10px;
+		padding: 9px 10px; border-radius: var(--kw-radius);
+		color: var(--kw-ink) !important; font-weight: 500; font-size: 14px; text-decoration: none;
+		svg { color: var(--kw-mute); flex: none; }
+		&:hover { background: var(--kw-surface); }
+		&.is-active { background: var(--kw-green-soft); font-weight: 700; svg { color: var(--kw-orange); } }
+	}
+}
+
+.kw-main { flex: 999 1 560px; min-width: 0; padding: 30px 40px 50px; &:focus { outline: none; } }
+
+.kw-screen { display: flex; flex-direction: column; gap: 24px; &--narrow { max-width: 900px; } }
+.kw-back { font-size: 13px; font-weight: 700; text-decoration: none; }
+.kw-header {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+	&__text { flex: 1 1 300px; p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; } }
+}
+.kw-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
+.kw-muted { color: var(--kw-mute); }
+.kw-nowrap { white-space: nowrap; }
+
+.kw-button {
+	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+	min-height: 44px; padding: 0 16px;
+	border: 1px solid var(--kw-border); border-radius: 5px; background: #fff;
+	color: var(--kw-ink) !important; font: 600 13px Montserrat, system-ui, sans-serif;
+	text-decoration: none; cursor: pointer;
+	&:hover:not(:disabled) { background: var(--kw-surface); }
+	&:disabled { opacity: 0.55; cursor: not-allowed; }
+	&--primary { border: 2px solid var(--kw-orange); color: var(--kw-orange-text) !important; font-weight: 700; padding: 0 18px;
+		&:hover:not(:disabled) { background: var(--kw-peach-soft); } }
+	&--danger { border-color: var(--kw-danger); color: var(--kw-danger) !important; }
+	&--link { min-height: 0; padding: 0; border: 0; background: none; color: var(--kw-orange-text) !important; font-weight: 700;
+		&:hover:not(:disabled) { background: none; text-decoration: underline; }
+		&.is-danger { color: var(--kw-danger) !important; } }
+}
+.kw-icon-button { width: 32px; height: 32px; border: 0; background: none; font: 700 16px Montserrat, sans-serif; color: var(--kw-mute); cursor: pointer; border-radius: 5px;
+	&:hover { background: var(--kw-surface); color: var(--kw-ink); } }
+
+.kw-pill {
+	display: inline-flex; align-items: center; padding: 5px 8px; border-radius: var(--kw-radius);
+	font-size: 11px; font-weight: 700; white-space: nowrap;
+	&--customer { background: var(--kw-green-soft); border: 1px solid var(--kw-green); color: var(--kw-green-text); }
+	&--lead { background: #fff; border: 1px dashed var(--kw-orange); color: var(--kw-orange-text); }
+	&--inactive { background: var(--kw-surface); border: 1px solid var(--kw-border); color: var(--kw-text); }
+}
+.kw-tag { display: inline-flex; padding: 4px 7px; border-radius: var(--kw-radius); background: var(--kw-surface); font-size: 11px; font-weight: 600; }
+
+.kw-avatar {
+	flex: none; display: inline-flex; align-items: center; justify-content: center;
+	width: 30px; height: 30px; border-radius: 50%;
+	background: var(--kw-green-soft); border: 1px solid var(--kw-green); color: var(--kw-green-text);
+	font-weight: 700; font-size: 11px;
+	&--large { width: 64px; height: 64px; font-size: 22px; font-weight: 800; }
+	&--square { border-radius: var(--kw-radius); border: 0; background: var(--kw-peach); color: #7d3d12; }
+}
+
+.kw-notice {
+	display: flex; align-items: flex-start; gap: 12px;
+	border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 12px 15px; font-size: 13px;
+	&__content { flex: 1; line-height: 1.5; }
+	&__dismiss { border: 0; background: none; font: 700 16px Montserrat, sans-serif; color: var(--kw-mute); cursor: pointer; }
+	&--success { background: var(--kw-green-soft); border-color: var(--kw-green); }
+	&--warning { background: var(--kw-peach-soft); border-color: var(--kw-orange); }
+	&--error { background: #fcf0ee; border-color: var(--kw-danger); color: var(--kw-danger); }
+}
+
+.kw-loading { display: flex; justify-content: center; padding: 40px; }
+.kw-checks { display: flex; flex-direction: column; gap: 8px; background: var(--kw-surface); border-radius: var(--kw-radius); padding: 14px; font-size: 13px; p { margin: 0; } }
+.kw-logo-preview { display: flex; align-items: center; gap: 15px; img { max-height: 48px; width: auto; display: block; } }
+.kw-empty { border: 1px dashed var(--kw-border); border-radius: var(--kw-radius); padding: 40px; text-align: center;
+	&__title { font-size: 15px; font-weight: 600; margin: 0 0 15px; } }
+
+.kw-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.kw-search {
+	display: flex; align-items: center; gap: 8px; flex: 1 1 280px; max-width: 360px;
+	border: 1px solid var(--kw-border); border-radius: 5px; padding: 0 12px; color: var(--kw-mute);
+	input[type="search"] { border: 0; padding: 0; min-height: 38px; &:focus { outline: none; } }
+	&:focus-within { outline: 2px solid var(--kw-orange); outline-offset: 1px; }
+}
+.kwazi-app select.kw-chip {
+	width: auto; min-height: 40px; padding: 0 30px 0 12px; border: 1px dashed var(--kw-border); color: var(--kw-text); font-weight: 600; font-size: 12px;
+	&.is-set { border: 1px solid var(--kw-green); background-color: var(--kw-green-soft); color: var(--kw-green-text); }
+}
+
+.kw-bulk {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 15px;
+	background: var(--kw-peach); border-radius: var(--kw-radius); padding: 10px 15px; font-size: 13px;
+	select { width: auto; }
+}
+.kw-inline-form { display: flex; gap: 8px; align-items: center; input { width: 180px; } .kw-button { min-height: 40px; } }
+
+.kw-table-wrap { border: 1px solid var(--kw-border); border-radius: var(--kw-radius); overflow-x: auto; }
+.kw-table {
+	width: 100%; border-collapse: collapse; font-size: 14px;
+	th { text-align: left; font-size: 12px; font-weight: 700; color: var(--kw-mute); padding: 12px 10px; border-bottom: 1px solid var(--kw-border); white-space: nowrap; }
+	td { padding: 12px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+	tr:last-child td { border-bottom: 0; }
+	tr.is-selected td { background: var(--kw-selected); }
+	&.is-loading { opacity: 0.6; }
+	&__check { width: 30px; padding-left: 15px !important; }
+	&__actions { text-align: right; white-space: nowrap; .kw-button + .kw-button { margin-left: 15px; } }
+}
+.kw-name { display: inline-flex; align-items: center; gap: 10px; color: var(--kw-ink) !important; font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }
+
+.kw-pager { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--kw-mute);
+	&__buttons { margin-left: auto; display: flex; gap: 6px; .kw-button { min-height: 36px; font-size: 12px; } } }
+
+.kw-columns { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;
+	&__side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+	&__main { flex: 2 1 520px; min-width: 0; } }
+.kw-card { border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 24px; margin: 0;
+	legend { font-size: 16px; font-weight: 700; padding: 0 6px; margin-left: -6px; }
+	&--flush { padding: 0; }
+	&__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--kw-hairline);
+		h2 { margin: 0; font-size: 16px; } }
+	&__actions { margin-left: auto; display: flex; gap: 15px; }
+	&__empty { padding: 18px 24px; margin: 0; }
+	.kw-table-wrap { border: 0; border-radius: 0; }
+}
+.kw-details { margin: 0; display: grid; grid-template-columns: 120px 1fr; row-gap: 14px; column-gap: 16px; font-size: 13px; line-height: 1.5;
+	dt { color: var(--kw-mute); } dd { margin: 0; overflow-wrap: anywhere; } }
+
+.kw-timeline { list-style: none; margin: 20px 0; padding: 0; display: flex; flex-direction: column; gap: 18px;
+	&__item { display: flex; gap: 15px; margin: 0; }
+	&__day { margin: 6px 0 -6px; &:first-child { margin-top: 0; }
+		h3 { margin: 0; }
+		button { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--kw-mute);
+			&::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 4px 0 4px 6px; border-color: transparent transparent transparent currentColor; transition: transform 0.15s; }
+			&[aria-expanded="true"]::before { transform: rotate(90deg); }
+			&:hover { color: var(--kw-ink); } } }
+	&__content { flex: 1; min-width: 0; }
+	&__head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; b { font-size: 14px; } span { font-size: 12px; } }
+	&__body { margin: 5px 0 0; font-size: 13px; color: var(--kw-text); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } }
+.kw-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; background: var(--kw-border);
+	&--note { background: var(--kw-green); } &--link { background: var(--kw-orange); } &--change { background: var(--kw-mute); } }
+
+.kw-note { border: 1px solid var(--kw-border); border-radius: var(--kw-radius);
+	textarea { border: 0; border-radius: var(--kw-radius) var(--kw-radius) 0 0; resize: vertical; &:focus { outline-offset: -2px; } }
+	&__actions { display: flex; justify-content: flex-end; padding: 8px; border-top: 1px solid #f0f0f0; .kw-button { min-height: 36px; font-size: 12px; } } }
+
+.kw-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px;
+	li { display: flex; align-items: center; gap: 10px; margin: 0; > div { flex: 1; min-width: 0; } a { color: var(--kw-ink); font-weight: 600; text-decoration: none; } .kw-muted { font-size: 12px; } } }
+
+.kw-form { display: flex; flex-direction: column; gap: 24px;
+	// The gap spaces the parts: their own margins would double it.
+	> p, > h2 { margin: 0; }
+	fieldset.kw-card { display: flex; flex-direction: column; gap: 18px; } }
+.kw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 20px; }
+.kw-field { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; border: 0; padding: 0; margin: 0;
+	&__label { font-weight: 600; }
+	// Label with its “?”; the explanation opens on its own line below them.
+	&__head { position: relative; display: flex; align-items: center; gap: 6px;
+		// The 24px “?” sticks out above and below instead of making the label line taller, so a
+		// field with help lines up with its neighbours.
+		.kw-help { margin-block: -4px; } }
+	&__hint { font-weight: 400; font-size: 12px; color: var(--kw-mute); }
+	&__error { font-weight: 600; font-size: 12px; color: var(--kw-danger); }
+	&--error input, &--error select, &--error textarea { border-color: var(--kw-danger); } }
+.kw-check { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 400; }
+.kw-choices { display: flex; flex-direction: column; gap: 8px; }
+.kw-hours { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;
+	&__day { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; padding-bottom: 10px; border-bottom: 1px solid var(--kw-hairline); }
+	&__label { flex: 0 0 110px; padding-top: 8px; font-size: 14px; }
+	&__blocks { flex: 1 1 300px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+	&__block { display: inline-flex; align-items: center; gap: 6px; input { width: 110px; } } }
+.kw-plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.kw-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+.kw-template { text-align: left; cursor: pointer; font: inherit; background: var(--kw-bg, #fff); color: inherit; display: flex; flex-direction: column; gap: 6px;
+	&:hover, &:focus-visible { border-color: var(--kw-green); } }
+.kw-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+
+.kw-picker { position: relative; display: flex; flex-direction: column; gap: 6px;
+	&__results { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--kw-border); border-radius: 5px; background: #fff;
+		li { margin: 0; } button { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; background: none; font: 400 14px Montserrat, sans-serif; cursor: pointer; border-radius: 4px; &:hover, &:focus { background: var(--kw-surface); } } }
+	&__none { padding: 8px 10px; font-size: 13px; } }
+.kw-link-form { border-bottom: 1px solid var(--kw-hairline); padding-bottom: 15px; margin-bottom: 15px; }
+
+// In a card (no gap between its parts) the content under the tabs gets its own room; elsewhere the
+// screen's gap spaces them.
+.kw-card:not(.kw-form) > .kw-tabs + * { margin-top: 24px; }
+.kw-tabs { display: flex; gap: 25px; border-bottom: 1px solid var(--kw-hairline);
+	button, a { padding: 12px 0; border: 0; text-decoration: none; border-bottom: 3px solid transparent; background: none; font: 500 14px Montserrat, sans-serif; color: var(--kw-text); cursor: pointer;
+		&.is-active { border-bottom-color: var(--kw-orange); font-weight: 700; color: var(--kw-ink); } } }
+
+.kw-settings { flex-direction: row; flex-wrap: wrap; gap: 30px; align-items: flex-start;
+	&__body { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px; } }
+.kw-subnav { flex: 0 0 200px; display: flex; flex-direction: column; gap: 2px; font-size: 14px;
+	&__title { font-size: 12px; font-weight: 700; color: var(--kw-mute); padding: 0 10px 8px; }
+	a { padding: 9px 10px; border-radius: var(--kw-radius); color: var(--kw-ink); font-weight: 500; text-decoration: none; &:hover { background: var(--kw-surface); } &.is-active { background: var(--kw-green-soft); font-weight: 700; } } }
+
+.kw-stats { display: flex; flex-wrap: wrap; gap: 15px; }
+.kw-stat { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 20px; color: var(--kw-ink) !important; font-weight: 400; text-decoration: none !important;
+	b { font-size: 28px; } span { color: var(--kw-mute); font-size: 13px; } &:hover { border-color: var(--kw-green); } }
+
+.kw-modal { @include kw-tokens; font-family: Montserrat, system-ui, sans-serif; color: var(--kw-ink);
+	.kw-form { gap: 15px; }
+	@include kw-fields; }
+
+// Import wizard.
+.kw-steps { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0 0 20px; padding: 0; color: var(--kw-mute); font-size: 13px;
+	li { display: flex; align-items: center; gap: 8px; margin: 0; }
+	b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--kw-border); }
+	.is-current { color: var(--kw-ink); font-weight: 600; b { background: var(--kw-ink); border-color: var(--kw-ink); color: #fff; } } }
+.kw-choice { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer;
+	input { margin-top: 3px; }
+	> span { display: flex; flex-direction: column; gap: 2px; } }
+.kw-app-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px; }
+.kw-app-card { display: flex; flex-direction: column; gap: 8px;
+	&__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; h3 { margin: 0; font-size: 15px; } > :last-child { white-space: nowrap; } }
+	p { margin: 0; font-size: 13px; line-height: 1.5; } }
+.kw-matrix {
+	th + th, td + td { text-align: center; }
+	.kw-check { justify-content: center; }
+	&__group th { padding-top: 18px; color: var(--kw-ink); font-size: 13px; }
+}
+.kw-progress { width: 100%; height: 10px; accent-color: var(--kw-ink); }
+.kw-errors { margin: 12px 0 0; padding-left: 18px; max-height: 320px; overflow-y: auto; font-size: 13px; }
+.kw-screen > .kw-actions, .kw-screen > .kw-card { margin-top: 16px; }
+
+/* Forms (Fase 2f) */
+.kw-narrow { max-width: 640px; display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
+.kw-code { display: flex; align-items: center; gap: 10px; code { background: var(--kw-surface); padding: 8px 10px; border-radius: 4px; font-size: 13px; } }
+.kw-pre { white-space: pre-wrap; }
+.kw-required { color: var(--kw-orange-text); }
+.kw-card--tip { flex: 1 1 300px; background: var(--kw-green-soft); border-color: transparent; font-size: 13px; line-height: 1.5; p { margin: 8px 0 0; } }
+.kw-details--wide { grid-template-columns: minmax(120px, 200px) 1fr; font-size: 14px; }
+
+// The buttons line up with the name field; the status sits next to its label.
+// A phone number with the country of the number in front of it.
+.kwazi-app .kw-phone { display: flex; gap: 8px; select { flex: 0 0 auto; width: auto; max-width: 45%; } input { flex: 1 1 auto; min-width: 0; } }
+.kw-builder__head { align-items: flex-end; }
+.kwazi-app .kw-builder__name input { min-height: 44px; }
+.kw-builder__status { display: inline-flex; align-items: center; gap: 10px; margin-left: 6px; font-weight: 400; }
+.kw-builder__name { flex: 1 1 280px; }
+.kw-builder { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 24px;
+	&__add { flex: 0 1 230px; display: flex; flex-direction: column; gap: 24px; }
+	&__group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+		h3 { flex: 0 0 100%; margin: 0 0 2px; font-size: 12px; font-weight: 700; color: var(--kw-mute); text-transform: uppercase; letter-spacing: .03em; }
+		p { flex: 0 0 100%; margin: 0; font-size: 12px; } }
+	&__chip { padding: 6px 10px; border: 1px solid var(--kw-border); border-radius: 999px; background: #fff; font: 500 12px Montserrat, sans-serif; color: var(--kw-ink); cursor: pointer;
+		&:hover, &:focus-visible { border-color: var(--kw-orange); } }
+	&__used { padding: 6px 10px; border-radius: 999px; background: var(--kw-surface); font-size: 12px; }
+	&__preview { flex: 999 1 380px; min-width: 0; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 24px; }
+	&__list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+	&__item { display: flex; gap: 6px; align-items: flex-start; border-radius: var(--kw-radius);
+		&.is-selected { outline: 2px solid var(--kw-orange); background: var(--kw-selected); }
+		&.has-error { outline: 2px solid var(--kw-danger); }
+		&[draggable="true"] { cursor: grab; }
+		&.is-dragging { opacity: .4; }
+		&.is-drop-left { box-shadow: inset 4px 0 0 var(--kw-orange); }
+		&.is-drop-right { box-shadow: inset -4px 0 0 var(--kw-orange); }
+		&.is-drop-before { box-shadow: inset 0 4px 0 var(--kw-orange); }
+		&.is-drop-after { box-shadow: inset 0 -4px 0 var(--kw-orange); } }
+	&__select { flex: 1; min-width: 0; text-align: left; padding: 10px; border: 0; background: none; font: 400 14px Montserrat, sans-serif; color: var(--kw-ink); cursor: pointer; }
+	&__tools { display: flex; flex-direction: column; padding: 4px; }
+	&__field { display: flex; flex-direction: column; gap: 6px; }
+	&__map { display: block; font-size: 11px; margin-top: 2px; }
+	&__input { display: block; min-height: 34px; border: 1px solid var(--kw-border); border-radius: 5px; padding: 8px 10px; font-size: 13px; color: #9a9a9a; background: #fff; }
+	&__heading { font-size: 16px; }
+	&__submit { display: inline-block; padding: 10px 18px; border-radius: 5px; background: var(--kw-ink); color: #fff; font-weight: 700; font-size: 13px; }
+	&__settings { flex: 1 1 280px; min-width: 0; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 18px;
+		h3 { margin: 0; font-size: 15px; } }
+}
+
+.kw-inbox { margin-top: 0;
+	&__list { list-style: none; margin: 0 0 10px; padding: 0; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); overflow: hidden;
+		li { margin: 0; border-bottom: 1px solid #f0f0f0; &:last-child { border-bottom: 0; } }
+		button { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 14px 16px; border: 0; background: #fff; text-align: left; font: 400 12px Montserrat, sans-serif; cursor: pointer;
+			&.is-selected { background: var(--kw-selected); box-shadow: inset 3px 0 0 var(--kw-orange); }
+			&:hover { background: #fafafa; } } }
+	&__top { display: flex; justify-content: space-between; gap: 10px; b { font-size: 14px; color: var(--kw-ink); } }
+	&__detail { display: flex; flex-direction: column; gap: 18px; }
+	&__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; h2 { margin: 0; flex: 1 1 200px; font-size: 20px; } }
+	&__consents { border-top: 1px solid var(--kw-hairline); padding-top: 15px; font-size: 13px;
+		blockquote { margin: 6px 0 0; background: var(--kw-surface); border-radius: 5px; padding: 10px 12px; color: var(--kw-text); } }
+}
+
+.kw-booking-use { font-size: 13px; font-weight: 600; color: var(--kw-orange-text); }
+
+// Calendar (mockups 16–17): striped = not working, white = working hours, dashed = waiting for confirmation.
+.kw-calendar__nav { display: inline-flex; align-items: center; gap: 6px;
+	.kw-button { width: 44px; padding: 0; font-size: 18px; } }
+.kw-calendar__title { font-size: 14px; min-width: 150px; text-align: center; }
+// Segmented control (Day | Week).
+.kw-segmented { display: inline-flex; border: 1px solid var(--kw-border); border-radius: 5px; overflow: hidden;
+	button { height: 40px; padding: 0 14px; border: 0; background: #fff; font: 600 12px Montserrat, sans-serif; color: var(--kw-ink); cursor: pointer;
+		&.is-active { background: var(--kw-green-soft); color: var(--kw-green-text); font-weight: 700; } } }
+.kw-calendar__legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.kw-calendar__key { margin-left: auto; }
+.kw-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--kw-radius); border: 1px solid var(--kw-c); background: var(--kw-c-soft);
+	font: 600 13px Montserrat, sans-serif; color: var(--kw-ink); cursor: pointer;
+	&[aria-pressed="false"] { opacity: .45; background: #fff; } }
+.kw-chip__swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--kw-c); flex: none; }
+// Six staff colors; text stays dark ink on the soft fills (contrast AA).
+.kw-color-0 { --kw-c: #84be51; --kw-c-soft: #f6ffee; }
+.kw-color-1 { --kw-c: #de7a37; --kw-c-soft: #fdf1e9; }
+.kw-color-2 { --kw-c: #33ae7f; --kw-c-soft: #ebf7f3; }
+.kw-color-3 { --kw-c: #5b7fd6; --kw-c-soft: #eef2fb; }
+.kw-color-4 { --kw-c: #b25bb8; --kw-c-soft: #f7eef8; }
+.kw-color-5 { --kw-c: #c9a227; --kw-c-soft: #fbf6e6; }
+.kw-calendar__body { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.kw-calendar__scroll { flex: 999 1 520px; min-width: 0; overflow-x: auto; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); }
+.kw-calendar__grid { display: grid; }
+.kw-calendar__corner, .kw-calendar__colhead { border-bottom: 1px solid var(--kw-border); }
+.kw-calendar__colhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 700; font-size: 14px; border-left: 1px solid var(--kw-hairline);
+	&.is-today { background: var(--kw-green-soft); color: var(--kw-green-text); } }
+.kw-calendar__hours { position: relative;
+	span { position: absolute; right: 6px; margin-top: 2px; font-size: 11px; color: var(--kw-mute); } }
+.kw-calendar__col { position: relative; border-left: 1px solid var(--kw-hairline);
+	background-color: #fff;
+	background-image: repeating-linear-gradient(135deg, var(--kw-surface) 0, var(--kw-surface) 6px, #fff 6px, #fff 12px); }
+.kw-calendar__open { position: absolute; left: 0; right: 0; background: #fff;
+	background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--kw-hairline) 0); }
+.kw-event { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; overflow: hidden; text-align: left;
+	border: 1px solid var(--kw-c); border-radius: 5px; background: var(--kw-c-soft); color: var(--kw-ink); font: 500 11px/1.3 Montserrat, sans-serif; cursor: pointer;
+	b { font-weight: 700; }
+	span { overflow: hidden; text-overflow: ellipsis; }
+	&.is-pending { border-style: dashed; border-width: 2px; }
+	&.is-past { opacity: .6; }
+	&.is-short { flex-direction: row; gap: 4px; white-space: nowrap; }
+	&.is-open, &:focus-visible { outline: 3px solid var(--kw-ink); outline-offset: 1px; z-index: 2; } }
+.kw-panel { flex: 1 1 320px; max-width: 400px; box-sizing: border-box; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; font-size: 14px;
+	h2 { margin: 0; font-size: 20px; }
+	p { margin: 4px 0 0; } }
+.kw-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kw-panel__client { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--kw-hairline); border-radius: var(--kw-radius); padding: 12px;
+	a { color: var(--kw-ink); text-decoration: none; } }
+.kw-panel__answers { background: var(--kw-surface); border-radius: var(--kw-radius); padding: 10px 12px; font-size: 13px; }
+.kw-panel__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.kw-panel__move { border-top: 1px solid var(--kw-hairline); padding-top: 12px; }
+.kw-panel__history { border-top: 1px solid var(--kw-hairline); padding-top: 12px; font-size: 12px; }
+.kw-status { display: inline-flex; padding: 5px 8px; border-radius: var(--kw-radius); border: 1px solid var(--kw-border); font-size: 11px; font-weight: 700;
+	&--pending { border: 1px dashed var(--kw-orange); color: var(--kw-orange-text); }
+	&--confirmed { border-color: var(--kw-green); color: var(--kw-green-text); }
+	&--cancelled, &--declined, &--no_show { color: var(--kw-danger); } }
+.kw-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Overview (3d-1) */
+.kw-overview { gap: 24px; }
+.kw-overview .kw-search { min-width: 240px; }
+.kw-stat small { color: var(--kw-mute); font-size: 12px; }
+.kw-overview__columns { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.kw-overview__today { flex: 2 1 480px; min-width: 0; }
+.kw-overview__side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.kw-overview h2 { margin: 0; font-size: 18px; }
+.kw-agenda { list-style: none; margin: 0; padding: 0;
+	li { margin: 0; border-bottom: 1px solid var(--kw-hairline); &:last-child { border-bottom: 0; } }
+	button, a { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 15px; padding: 12px 18px; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--kw-ink); text-decoration: none; cursor: pointer;
+		&:hover { background: var(--kw-surface); }
+		> b { min-width: 52px; flex: none; white-space: nowrap; }
+		> span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; .kw-muted { font-size: 12px; } } }
+	&__who { font-weight: 600; } }
+.kw-overview__requests { flex: none; display: flex; flex-direction: column; gap: 10px; }
+.kw-request { display: flex; flex-direction: column; gap: 3px; background: #fff; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 14px; font-size: 14px;
+	.kw-muted { font-size: 12px; }
+	&__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } }
+.kw-activity { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 13px;
+	li { display: flex; gap: 10px; margin: 0; } .kw-dot { margin-top: 5px; width: 8px; height: 8px; background: var(--kw-green); }
+	a { font-weight: 700; color: var(--kw-ink); text-decoration: none; &:hover { text-decoration: underline; } }
+	.kw-muted { font-size: 12px; margin-top: 2px; } }
+.kw-consents { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; font-size: 13px;
+	li { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+	summary { cursor: pointer; font-size: 12px; color: var(--kw-orange-text); }
+	.kw-pre { margin: 6px 0 0; padding: 8px 10px; background: var(--kw-surface); border-radius: var(--kw-radius); } }
+.kw-warning { color: var(--kw-orange-text); font-weight: 600; }
+.kw-columns__main .kw-agenda :is(button, a) > b { min-width: 170px; }
+.kw-subtitle { margin: 24px 0 10px; font-size: 14px; }
+.kw-color { display: flex; align-items: center; gap: 10px; font-weight: 400;
+	input[type="color"] { width: 40px; height: 32px; padding: 0; border: 1px solid var(--kw-border); border-radius: 5px; background: none; cursor: pointer; } }
+.kw-style-editor legend { font-size: 16px; font-weight: 700; }
+// Style groups as an accordion: one open at a time, room inside.
+.kw-accordion { padding: 0; overflow: hidden;
+	&__head { margin: 0;
+		button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 20px; border: 0; background: none; cursor: pointer; text-align: left; font: 700 15px Montserrat, system-ui, sans-serif; color: var(--kw-ink);
+			&::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid var(--kw-mute); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.15s; }
+			&:hover { background: var(--kw-surface); } } }
+	&.is-open &__head button::after { transform: rotate(-135deg); }
+	&__count { padding: 2px 8px; border-radius: 10px; background: var(--kw-peach-soft); color: var(--kw-orange-text); font-size: 12px; font-weight: 600; }
+	&.has-error &__head button { color: var(--kw-danger); }
+	&__body { padding: 4px 20px 24px; border-top: 1px solid var(--kw-hairline); padding-top: 20px; } }
+.kw-color input[type="color"].is-empty { opacity: 0.2; }
+.kw-icon-choice { display: flex; align-items: flex-end; gap: 10px; > :first-child { flex: 1; } .kwazi-icon { width: 24px; height: 24px; margin-bottom: 8px; } }
+.kw-style-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;
+	> .kw-style-editor { flex: 1 1 420px; min-width: 0; }
+	> .kw-preview, > .kw-style-preview { flex: 1 1 360px; min-width: 0; position: sticky; top: 46px; } }
+.kw-preview { border: 1px dashed var(--kw-border); border-radius: var(--kw-radius); padding: 24px; background: #fff;
+	&::before { content: attr(aria-label); display: block; margin-bottom: 14px; font-size: 12px; font-weight: 700; color: var(--kw-mute); text-transform: uppercase; letter-spacing: 0.04em; }
+	.kwazi-form, .kwazi-booking { pointer-events: none; } }
+.kw-style-preview { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* Integrations → Webhooks (Fase 4b). */
+.kw-dot--on { background: var(--kw-green); }
+.kw-dot--paused { background: var(--kw-orange); }
+.kw-dot--off { background: var(--kw-border); }
+.kw-pill--ok { background: var(--kw-green-soft); border: 1px solid var(--kw-green); color: var(--kw-green-text); }
+.kw-pill--retry { background: #fff; border: 1px dashed var(--kw-orange); color: var(--kw-orange-text); }
+.kw-pill--fail { background: var(--kw-peach); border: 1px solid var(--kw-orange); color: #7d3d12; }
+.kw-webhooks { list-style: none; margin: 0; padding: 0; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); overflow: hidden;
+	li { margin: 0; border-bottom: 1px solid #f0f0f0; &:last-child { border-bottom: 0; }
+		&.is-active { background: #fff8f3; box-shadow: inset 3px 0 0 var(--kw-orange); } }
+	a { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 18px; color: var(--kw-ink); text-decoration: none; }
+	&__name { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; .kw-muted { font-size: 12px; overflow-wrap: anywhere; } }
+	&__state { font-size: 12px; font-weight: 700; &--on { color: var(--kw-green-text); } &--paused { color: var(--kw-orange-text); } &--off { color: var(--kw-mute); } } }
+.kw-webhook { display: flex; flex-direction: column; gap: 16px;
+	h2 { margin: 0; font-size: 18px; }
+	&__events { border: 0; margin: 0; padding: 0; legend { font-weight: 600; margin-bottom: 10px; } }
+	&__groups { display: flex; flex-wrap: wrap; gap: 20px; > div { flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px; > b { font-size: 12px; color: var(--kw-mute); } } code { font-size: 12px; } }
+	&__secret { display: flex; flex-direction: column; gap: 6px; font-size: 13px; } }
+.kw-actions--start { justify-content: flex-start; }
+// Integrations → AI assistants (Fase 6f).
+.kw-ai-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 14px;
+	li > .kw-code, li > .kw-muted { display: flex; flex-wrap: wrap; margin-top: 6px; }
+	code { word-break: break-all; } }
+.kw-ai-status { font-size: 14px; }
+// Connect an assistant with one prompt: explanation left, the prompt right; stacked on small screens.
+.kw-assistant { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+.kw-assistant .kw-assistant__text { width: 100%; min-height: 260px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; background: var(--kw-surface); }
+@media (max-width: 900px) { .kw-assistant { grid-template-columns: 1fr; } }
+.kw-abilities { columns: 2 260px; font-size: 13px; li { break-inside: avoid; padding: 2px 0; } .is-off { color: var(--kw-mute); } }
+.kw-form h3 { margin: 6px 0; font-size: 14px; }
+// The setup guide (Fase 6d).
+.kw-setup {
+	&__steps { display: flex; flex-direction: column; gap: 14px; }
+	&__step.is-open { border-color: var(--kw-ink); }
+	&__head { display: flex; align-items: center; gap: 12px;
+		h2 { margin: 0; flex: 1; font-size: 15px; } }
+	&__number { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1px solid var(--kw-border); font-size: 13px; font-weight: 700; }
+	&__step.is-open &__number { background: var(--kw-ink); border-color: var(--kw-ink); color: #fff; }
+	&__step > .kw-form { margin-top: 16px; }
+	&__hint { margin: -6px 0 6px 30px; font-size: 13px; }
+	&__payload { margin: 0 0 10px 30px; font-size: 13px;
+		pre { max-height: 280px; overflow: auto; background: var(--kw-surface); padding: 10px; border-radius: 4px; font-size: 12px; white-space: pre-wrap; } }
+}
+// File picker in Kwazi's look (FileButton): the real input stays focusable but invisible.
+.kw-file { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 400;
+	label { position: relative; cursor: pointer; &:focus-within { outline: 2px solid var(--kw-orange); outline-offset: 2px; } &.is-disabled { opacity: .5; cursor: default; } }
+	&__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; } }
+// Help & support: articles like a blog, one page per article (docs/specs/support.md).
+.kw-back { display: inline-block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--kw-orange-text); text-decoration: none; }
+.kw-help-center { max-width: 1100px;
+	.kw-search { flex: none; max-width: 420px; margin-bottom: 20px; }
+	&__grid { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; } }
+.kw-help-card { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); overflow: hidden; background: #fff; color: var(--kw-text); text-decoration: none;
+	&:hover, &:focus-visible { border-color: var(--kw-orange); box-shadow: 0 6px 20px rgb(0 0 0 / 8%); }
+	&:focus-visible { outline: 2px solid var(--kw-orange); outline-offset: 2px; }
+	// Zoomed in on the top left (the screen's title), so the thumbnail can be read.
+	&__image { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--kw-surface); border-bottom: 1px solid var(--kw-hairline);
+		img { display: block; width: 170%; max-width: none; } }
+	&__body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 18px; }
+	&__topic { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--kw-orange-text); }
+	&__title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+	&__summary { font-size: 13px; line-height: 1.5; color: var(--kw-mute); } }
+.kw-stuck { flex: none; h2 { margin: 0 0 4px; font-size: 16px; } p { margin: 0 0 12px; } .kw-actions { justify-content: flex-start; } }
+.kw-article { max-width: 860px;
+	&__summary { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--kw-mute); }
+	&__steps { list-style: none; margin: 24px 0; padding: 0; display: flex; flex-direction: column; gap: 28px; }
+	&__step { display: flex; gap: 14px; }
+	&__number { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--kw-orange); color: #fff; font-weight: 700; font-size: 14px; }
+	&__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; p { margin: 3px 0 0; font-size: 15px; line-height: 1.6; } }
+	&__code { width: fit-content; max-width: 100%; padding: 6px 10px; border-radius: 4px; background: var(--kw-surface); font-size: 13px; overflow-wrap: anywhere; }
+	&__tip { padding: 10px 12px; border-radius: var(--kw-radius); background: var(--kw-green-soft); font-size: 14px !important; }
+	&__links { margin: 0; padding-left: 18px; font-size: 14px; li + li { margin-top: 4px; } }
+	&__go { justify-content: flex-start; margin-bottom: 24px; }
+	&__more { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+		a { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); color: var(--kw-text); font-weight: 600; text-decoration: none;
+			span { font-size: 12px; font-weight: 400; color: var(--kw-mute); }
+			&:hover { border-color: var(--kw-orange); } }
+		.is-next { grid-column: 2; text-align: right; } } }
+// Integrations → Connect apps (docs/specs/app-directory.md).
+.kw-connect { max-width: 1100px;
+	&__how { flex: none; h2 { margin: 0 0 6px; font-size: 16px; } ol { margin: 0 0 8px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; } p { margin: 0; } }
+	&__filters { display: flex; flex-direction: column; gap: 12px; margin: 18px 0 16px; .kw-search { flex: none; max-width: 420px; } }
+	&__topics { display: flex; flex-wrap: wrap; gap: 6px; }
+	&__topic { min-height: 32px; padding: 0 12px; border: 1px solid var(--kw-border); border-radius: 999px; background: #fff; color: var(--kw-text); font: 600 12px Montserrat, sans-serif; cursor: pointer;
+		&:hover { border-color: var(--kw-orange); }
+		&.is-active { border-color: var(--kw-ink); background: var(--kw-ink); color: #fff; }
+		&:focus-visible { outline: 2px solid var(--kw-orange); outline-offset: 2px; } }
+	&__grid { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+	&__app { display: flex; flex-direction: column; gap: 10px; height: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); background: #fff; color: var(--kw-text); text-decoration: none;
+		&:hover, &:focus-visible { border-color: var(--kw-orange); box-shadow: 0 6px 20px rgb(0 0 0 / 8%); }
+		&:focus-visible { outline: 2px solid var(--kw-orange); outline-offset: 2px; } }
+	&__head { display: flex; align-items: center; gap: 10px; > span:last-child { display: flex; flex-direction: column; } }
+	&__name { font-size: 15px; font-weight: 700; }
+	&__topic-name { font-size: 12px; color: var(--kw-mute); }
+	&__description { flex: 1; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--kw-mute); }
+	&__go { font-size: 13px; font-weight: 600; color: var(--kw-orange-text); }
+	&__more { margin: 0 0 6px; }
+	&__legal { font-size: 12px; } }
+.kw-app-logo { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: #fff; font: 700 18px Montserrat, sans-serif;
+	&.is-light { color: #111; }
+	svg { width: 22px; height: 22px; } }
+// A screenshot with the frame and number of its step; the boxes are percentages (lib/shots.js).
+.kw-shot { display: block; max-width: 100%; border: 1px solid var(--kw-border); border-radius: var(--kw-radius); overflow: hidden; box-shadow: 0 4px 16px rgb(0 0 0 / 6%);
+	&__frame { position: relative; display: block; width: 100%; img { display: block; width: 100%; height: 100%; } }
+	&__mark { position: absolute; box-sizing: border-box; border: 3px solid var(--kw-orange); border-radius: 6px; box-shadow: 0 0 0 4px rgb(255 255 255 / 70%); pointer-events: none; }
+	&__mark.is-right &__number { right: auto; left: -13px; }
+	&__number { position: absolute; top: -13px; right: -13px; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--kw-orange); color: #fff; font: 700 13px Montserrat, sans-serif; box-shadow: 0 0 0 2px #fff; }
+	&:focus-visible { outline: 2px solid var(--kw-orange); outline-offset: 2px; } }
+.kw-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+// The "⋯" toggle of MoreMenu is a WordPress button: give it the look and height of ours.
+.kw-more-menu { font-family: Montserrat, system-ui, sans-serif; .components-button { font-weight: 600; } }
+.kw-more.components-button { height: auto; min-height: 44px; min-width: 44px; padding: 0 10px; color: var(--kw-ink); }
+.kw-actions--split { justify-content: space-between; border-top: 1px solid var(--kw-hairline); padding-top: 15px; }
+.kw-inline-field { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.kw-link-button { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; color: var(--kw-ink); }
+.kw-table tr.is-selected { background: #fff8f3; box-shadow: inset 3px 0 0 var(--kw-orange); }
+.kw-delivery { display: flex; flex-direction: column; gap: 12px; font-size: 13px; h2 { margin: 0; font-size: 16px; } p { margin: 0; } }
+.kw-notice .kw-code { flex-wrap: wrap; min-width: 0; code { overflow-wrap: anywhere; word-break: break-all; } }
+.kw-code-block { margin: 0; padding: 12px; border-radius: var(--kw-radius); background: var(--kw-surface); font-size: 12px; line-height: 1.5; overflow-x: auto; white-space: pre; }
+
+/* Integrations → Audit log (Fase 4c). */
+.kw-toggles { display: flex; flex-wrap: wrap; gap: 10px; }
+.kw-toggle { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--kw-border); border-radius: 5px; background: #fff; font: 600 12px Montserrat, sans-serif; color: var(--kw-ink); cursor: pointer;
+	&[aria-pressed="true"] { border-color: var(--kw-green); background: var(--kw-green-soft); color: var(--kw-green-text); font-weight: 700; } }
+.kw-audit code { font-size: 12px; }
+.kw-right { text-align: right; }
+.kw-keys { display: flex; flex-direction: column; gap: 14px; h2 { margin: 0; font-size: 16px; } }
+.kw-code .kw-button { flex: none; white-space: nowrap; }
+.kw-code code { min-width: 0; overflow-wrap: anywhere; }
+
+// Card title with its “?” (TitleHelp): the balloon opens below the title.
+.kw-heading { position: relative; display: flex; align-items: center; gap: 6px; }
+// “?” next to a label (Help): 24px, the smallest target size of WCAG 2.2 AA.
+.kw-help { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid var(--kw-border); border-radius: 50%;
+	background: #fff; color: var(--kw-mute); font: 700 12px Montserrat, sans-serif; cursor: pointer;
+	&:hover, &[aria-expanded="true"] { border-color: var(--kw-orange); color: var(--kw-orange-text); }
+	&:focus-visible { outline: 2px solid var(--kw-orange); outline-offset: 1px; }
+	// A balloon over the content below, from the start of the label; never wider than the screen.
+	&__text { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: max-content; max-width: min(320px, calc(100vw - 32px));
+		font-weight: 400; font-size: 13px; line-height: 1.5; color: var(--kw-text); background: #fff;
+		border: 1px solid var(--kw-border); border-radius: var(--kw-radius); padding: 10px 12px; box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+		&[hidden] { display: none; } } }
+
+// Phone (last in the file, so it wins over the rules above).
+// The bar of a phone (mockup Mobiel): hidden on wider screens.
+.kw-tabbar { display: none; }
+@media (max-width: 782px) {
+	// Less room inside cards on a phone, where width is scarce.
+	.kwazi-app .kw-card:not(.kw-card--flush):not(.kw-accordion) { padding: 18px; }
+	.kwazi-app .kw-card__head, .kwazi-app .kw-accordion__head button { padding: 16px 18px; }
+	.kwazi-app .kw-accordion__body { padding: 18px 18px 20px; }
+	.kw-article__more { grid-template-columns: 1fr; .is-next { grid-column: 1; text-align: left; } }
+	.kw-article__step { gap: 10px; }
+	.kwazi-app { margin-left: -10px; }
+	// The full menu only opens with "More", over the screen.
+	.kw-nav { display: none; }
+	.kw-frame.is-menu-open .kw-nav { display: flex; position: fixed; inset: 0 0 64px 0; z-index: 99990; background: #fff; overflow-y: auto; padding: 20px 16px; border: 0; }
+	.kw-main { padding: 20px 16px 96px; }
+	.kw-tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 99991; height: 64px; background: #fff; border-top: 1px solid var(--kw-border);
+		padding-bottom: env(safe-area-inset-bottom);
+		a, button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none;
+			color: var(--kw-text) !important; font: 600 11px Montserrat, sans-serif; text-decoration: none; cursor: pointer;
+			svg { color: var(--kw-mute); }
+			&.is-active { color: var(--kw-orange-text) !important; svg { color: var(--kw-orange); } } } }
+	// The four counts of the overview two by two, not one under the other.
+	.kw-stat { flex: 1 1 calc(50% - 8px); padding: 14px; b { font-size: 22px; } }
+
+	// Screen header, one system for every screen: the title (with the avatar beside it), then the
+	// actions in rows that fill the width. The main action gets the widest place, ⋯ stays square,
+	// search fields and pickers take a row of their own. The order stays that of the page.
+	.kwazi-app h1 { font-size: 26px; }
+	.kw-header { gap: 14px 12px; }
+	.kw-header__text { flex: 1 1 0; min-width: 0; }
+	.kw-header .kw-avatar--large { width: 48px; height: 48px; font-size: 17px; }
+	.kw-header__actions { flex: 1 1 100%; gap: 8px;
+		> * { flex: 1 1 auto; }
+		> .kw-button--primary { flex-basis: 60%; }
+		> .components-dropdown-menu, > .kw-button--link { flex: none; }
+		> form, > .kw-calendar__nav, > .kw-inline-form, > .kw-inline-field { flex-basis: 100%; }
+		.kw-search { max-width: none; } }
+	// "Label [choice]" on one line, the choice taking the rest of the width.
+	.kw-inline-form select, .kw-inline-field select { flex: 1; width: auto; min-width: 0; }
+	.kw-builder__name { flex-basis: 100%; }
+	// Day | Week as two equal halves; the date between ‹ and ›.
+	.kw-segmented button { flex: 1; }
+	.kw-calendar__title { flex: 1; min-width: 0; }
+
+	// Section menus and tabs: one row that scrolls sideways instead of a long list or wrapped labels.
+	.kw-settings { gap: 16px; }
+	.kw-subnav, .kw-tabs { flex: 1 1 100%; flex-direction: row; overflow-x: auto; scrollbar-width: none;
+		&::-webkit-scrollbar { display: none; }
+		a, button { flex: none; white-space: nowrap; } }
+	// On the screen itself the row runs from edge to edge; inside a card it stays in the card.
+	.kw-subnav, .kw-screen > .kw-tabs { margin: 0 -16px; padding: 0 16px; }
+	.kw-subnav { gap: 6px; padding-bottom: 2px;
+		&__title { display: none; }
+		a { border: 1px solid var(--kw-border); } }
+	.kw-tabs { gap: 20px; }
+
+	// Filters: search on its own row, the choices two by two at the same width.
+	.kw-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+		> * { grid-column: 1 / -1; }
+		> select { grid-column: auto; }
+		> .kw-search { max-width: none; }
+		> select, .kwazi-app & select.kw-chip { width: 100%; } }
+	// A group of on/off buttons (filters, roles): an even grid instead of ragged lines.
+	.kw-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; .kw-toggle { justify-content: center; } }
+	.kw-name { white-space: nowrap; }
+	// A button in a card head keeps its label on one line and drops below the title when needed.
+	.kw-card__head, .kw-panel__head { flex-wrap: wrap; .kw-button { white-space: nowrap; } }
+	// Working hours: the day on its own line, its times side by side underneath at equal width.
+	.kw-hours__day { gap: 8px 10px; }
+	.kw-hours__label { flex-basis: 100%; padding-top: 0; }
+	.kw-hours__day > input[type="time"] { flex: 1 1 0; width: auto; min-width: 0; }
+	// Long values (addresses, keys): the label above the value, the value with all the width.
+	.kw-details--wide { grid-template-columns: 1fr; row-gap: 4px; dt:not(:first-child) { margin-top: 10px; } }
+	.kw-code code { flex: 1 1 auto; }
+	// Tables keep their columns and scroll sideways instead of squeezing every cell.
+	.kw-table { min-width: 600px; }
+}
